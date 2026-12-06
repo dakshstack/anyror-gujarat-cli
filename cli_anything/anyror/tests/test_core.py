@@ -328,3 +328,11 @@ def test_watermark_removed_from_text():
             "<p>આ વિગતો માત્ર જાણકારી માટે જ છે</p><p>સેવાસી</p>"
             "<p>જેનો બીજો કોઈ ઉપયોગ કરવો નહી</p></div>")
     assert parse_result(Page(html, "http://x/"))["text"] == "Village (ગામ)\nસેવાસી"
+
+
+def test_divider_rows_dropped():
+    html = ("<table id='t'><tr><th>ખાતા નંબર</th><th>ક્ષેત્રફળ</th></tr>"
+            "<tr><td>----------</td><td>------</td></tr>"
+            "<tr><td>૯૯૨</td><td>૦-૪૬-૫૪</td></tr></table>")
+    rows = parse_result(Page(html, "http://x/"))["tables"][0]["rows"]
+    assert rows == [{"ખાતા નંબર": "૯૯૨", "ક્ષેત્રફળ": "૦-૪૬-૫૪"}]

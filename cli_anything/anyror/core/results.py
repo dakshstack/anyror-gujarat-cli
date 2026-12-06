@@ -72,7 +72,9 @@ def parse_tables(root: Tag, base_url: str) -> list[dict[str, Any]]:
             if any(re.search(r"Page\$\d+", a.get("href", "")) for a in tr.find_all("a")):
                 continue  # GridView pager row
             rows.append((tr.find("th") is not None, texts))
-        rows = [(h, r) for h, r in rows if any(r)]
+        # Drop empty rows and divider rows such as "------ | ------".
+        rows = [(h, r) for h, r in rows
+                if any(r) and not all(re.fullmatch(r"[\s\-_=–—.]*", c) for c in r)]
         if len(rows) < 1 or max(len(r) for _, r in rows) < 2:
             continue
         header_idx = next((i for i, (h, _) in enumerate(rows) if h), None)
