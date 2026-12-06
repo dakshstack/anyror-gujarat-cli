@@ -11,13 +11,14 @@ with open("README.md", encoding="utf-8") as fh:
     long_description = fh.read()
 
 setup(
-    name="anyror-cli",
+    name="anyror-gujarat-cli",
     version="0.1.0",
     author="anyror-cli contributors",
     description="Agent-native CLI for AnyRoR, Gujarat's land record portal "
                 "(7/12, 8A, VF-6 entries, 135-D notices, owner search and more).",
     long_description=long_description,
     long_description_content_type="text/markdown",
+    url="https://github.com/dakshstack/anyror-gujarat-cli",
     packages=find_namespace_packages(include=["cli_anything.*"]),
     python_requires=">=3.10",
     install_requires=[

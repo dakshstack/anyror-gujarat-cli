@@ -1,4 +1,4 @@
-# anyror-cli
+# anyror-gujarat-cli
 
 **An agent-native command line interface for [AnyRoR](https://anyror.gujarat.gov.in/),
 Gujarat's public land record portal.** Built for AI models that answer people's
@@ -45,12 +45,27 @@ controls do not break the CLI.
 ## Install
 
 ```bash
-git clone https://github.com/<you>/anyror-cli && cd anyror-cli
+git clone https://github.com/dakshstack/anyror-gujarat-cli && cd anyror-gujarat-cli
 pip install -e .
+# or without cloning:
+pip install git+https://github.com/dakshstack/anyror-gujarat-cli
 anyror --help            # or: cli-anything-anyror --help
 ```
 
 Python 3.10+. Dependencies: `click`, `requests`, `beautifulsoup4`, `prompt-toolkit`.
+
+### On an iPhone (a-Shell)
+
+Mobile data and home Wi-Fi in India are accepted by the portal, so the free
+[a-Shell](https://holzschu.github.io/a-Shell_iOS/) app works:
+
+```bash
+pip install https://github.com/dakshstack/anyror-gujarat-cli/archive/refs/heads/main.zip
+anyror --home ~/Documents/anyror fetch vf7 -d Vadodara -t "Vadodara City (West)" \
+    -v Sevasi --survey 404 --captcha-mode prompt
+```
+
+Captcha images are saved under Files → On My iPhone → a-Shell → anyror → sessions.
 
 ### Network: AnyRoR only serves Indian IPs
 
