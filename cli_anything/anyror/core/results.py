@@ -22,6 +22,10 @@ from bs4 import BeautifulSoup, Tag
 from .webforms import Page
 
 _CASCADE = re.compile(r"drpLandRecord|ddlDistrict|ddlTaluka|ddlVillage", re.I)
+# Disclaimer watermark printed over records ("for information only, not for any
+# other use"); it carries no data and confuses readers of ``text``.
+_WATERMARK = re.compile(r"આ\s*વિગતો\s*માત્ર\s*જાણકારી\s*માટે\s*જ\s*છે|"
+                        r"જેનો\s*બીજો\s*કોઈ\s*ઉપયોગ\s*કરવો\s*નહી")
 _NOISE_IDS = re.compile(r"captcha|menu|footer|header|nav|lblVisitor|counter", re.I)
 
 
@@ -132,6 +136,7 @@ def visible_text(root: Tag) -> str:
         line = re.sub(r"(\s*\|\s*)+$", "", _clean(line))
         line = re.sub(r"^(\s*\|\s*)+", "", line)
         line = re.sub(r"(\s*\|\s*){2,}", " | ", line)
+        line = _WATERMARK.sub("", line).strip(" |")
         if line:
             lines.append(line)
     return "\n".join(lines)

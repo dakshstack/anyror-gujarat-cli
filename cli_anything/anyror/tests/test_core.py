@@ -297,3 +297,34 @@ class TestClient:
 def test_png_fixture_is_png():
     assert fake_portal.PNG.startswith(b"\x89PNG")
     assert base64.b64encode(fake_portal.PNG)
+
+
+class TestVadodaraTalukas:
+    """Names from a real VF-7 page (Sevasi, Vadodara City (West), survey 404)."""
+
+    OPTS = [("1", "વડોદરા શહેર (પૂર્વ)"), ("2", "વડોદરા શહેર (પશ્ચિમ)"),
+            ("3", "વડોદરા ગ્રામ્ય"), ("4", "પાદરા")]
+
+    @pytest.mark.parametrize("q,code", [
+        ("Vadodara City (West)", "2"), ("Vadodara City West", "2"), ("Vadodara West", "2"),
+        ("Vadodara East", "1"), ("Vadodara Rural", "3"), ("Padra", "4"),
+        ("વડોદરા શહેર (પશ્ચિમ)", "2"),
+    ])
+    def test_resolves(self, q, code):
+        assert resolve_option(q, self.OPTS, "taluka", "x")[0] == code
+
+    def test_bare_city_name_is_ambiguous(self):
+        with pytest.raises(Ambiguous):
+            resolve_option("Vadodara", self.OPTS, "taluka", "x")
+
+    def test_village_and_survey(self):
+        assert resolve_option("Sevasi", [("1", "સેવાસી"), ("2", "ભાયલી")], "village",
+                              "x")[0] == "1"
+        assert survey_key("૪૦૪") == survey_key("404")
+
+
+def test_watermark_removed_from_text():
+    html = ("<div id='ContentPlaceHolder1'><p>Village (ગામ)</p>"
+            "<p>આ વિગતો માત્ર જાણકારી માટે જ છે</p><p>સેવાસી</p>"
+            "<p>જેનો બીજો કોઈ ઉપયોગ કરવો નહી</p></div>")
+    assert parse_result(Page(html, "http://x/"))["text"] == "Village (ગામ)\nસેવાસી"

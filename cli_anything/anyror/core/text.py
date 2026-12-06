@@ -97,13 +97,24 @@ def _ascii_fold(s: str) -> str:
     return "".join(c for c in s if not unicodedata.combining(c)).lower()
 
 
+# English words used in taluka/village names -> how the Gujarati name reads.
+_GLOSSARY = {
+    "city": "shaher", "shahar": "shaher", "west": "pashchim", "east": "purv",
+    "north": "uttar", "south": "dakshin", "rural": "gramya", "gramin": "gramya",
+    "new": "nava", "old": "juna", "big": "mota", "small": "nana",
+}
+
+
 def name_key(s: str) -> str:
     """Consonant skeleton used for script- and spelling-insensitive matching."""
     s = str(s)
     # Drop trailing village codes such as "અકરી - 040" and parenthesised parts.
     s = re.sub(r"\s*[-–]\s*[0-9૦-૯]+\s*$", "", s)
-    s = re.sub(r"\(.*?\)", " ", s)
-    latin = transliterate(s) if has_gujarati(s) else _ascii_fold(s)
+    # Keep bracketed parts: "વડોદરા શહેર (પશ્ચિમ)" and "(પૂર્વ)" are different talukas.
+    if has_gujarati(s):
+        latin = transliterate(s)
+    else:
+        latin = " ".join(_GLOSSARY.get(w, w) for w in re.findall(r"[a-z]+", _ascii_fold(s)))
     latin = re.sub(r"[^a-z]", "", latin)
     # Phonetic folding of common English spelling variants.
     for a, b in (("chh", "c"), ("ch", "c"), ("sh", "s"), ("kh", "k"),
@@ -131,7 +142,17 @@ def name_score(query: str, candidate: str) -> float:
         return 0.0
     if qk == ck:
         return 0.95
-    return 0.9 * difflib.SequenceMatcher(None, qk, ck).ratio()
+    ratio = 0.9 * difflib.SequenceMatcher(None, qk, ck).ratio()
+    # "Vadodara" vs "વડોદરા શહેર (પશ્ચિમ)": a whole-name prefix is a strong hint
+    # (several such hits surface as an 'ambiguous' error listing all of them).
+    if len(qk) >= 3 and ck.startswith(qk):
+        ratio = max(ratio, 0.85)
+    # "Vadodara West" vs "વડોદરા શહેર (પશ્ચિમ)": every typed word is in the name.
+    qw = [name_key(w) for w in re.split(r"[\s()\-]+", q) if w]
+    cw = {name_key(w) for w in re.split(r"[\s()\-]+", c_main) if w}
+    if len(qw) > 1 and all(w in cw for w in qw):
+        ratio = max(ratio, 0.88)
+    return ratio
 
 
 # --------------------------------------------------------------------------
